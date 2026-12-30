@@ -47,6 +47,17 @@ jobs:
 
       - name: Run tests
         run: poetry run pytest -q
+        env:
+          PDFDIFF_TEST_ARTIFACTS_DIR: test-artifacts/image-diff
+
+      - name: Upload visual test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-test-results-python-${{ matrix.python-version }}
+          path: test-artifacts/image-diff/
+          if-no-files-found: ignore
+          retention-days: 14
 
   build:
     name: Build distributions
