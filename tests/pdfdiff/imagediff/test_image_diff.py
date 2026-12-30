@@ -24,11 +24,9 @@ def append_images(image_files: list[Path], output_file: Path) -> None:
 
 @settings(max_examples=20)
 @given(image1=images(), image2=images())
-def test_diff(image1: Path, image2: Path) -> None:
+def test_diff(image1: Path, image2: Path, tmp_path: Path) -> None:
     artifact_dir = os.getenv("PDFDIFF_TEST_ARTIFACTS_DIR")
-    output_dir = (
-        Path(artifact_dir) if artifact_dir else Path("test-artifacts/image-diff")
-    )
+    output_dir = Path(artifact_dir) if artifact_dir else tmp_path / "image-diff"
     output_dir.mkdir(parents=True, exist_ok=True)
 
     result_path = output_dir / f"{image1.stem}__{image2.stem}.png"
