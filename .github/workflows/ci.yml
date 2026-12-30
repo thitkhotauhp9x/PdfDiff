@@ -27,6 +27,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install Poetry
+        run: pipx install poetry
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -34,14 +37,27 @@ jobs:
           cache: poetry
           cache-dependency-path: poetry.lock
 
-      - name: Install Poetry
-        run: pipx install poetry
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ghostscript imagemagick
 
       - name: Install dependencies
         run: poetry install --with dev --no-interaction
 
       - name: Run tests
         run: poetry run pytest -q
+        env:
+          PDFDIFF_TEST_ARTIFACTS_DIR: test-artifacts/image-diff
+
+      - name: Upload visual test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-test-results-python-${{ matrix.python-version }}
+          path: test-artifacts/image-diff/
+          if-no-files-found: ignore
+          retention-days: 14
 
   build:
     name: Build distributions

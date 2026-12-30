@@ -7,7 +7,6 @@ from pdfdiff.imagediff.base_image_diff import BaseImageDiff
 class ImageDiff(BaseImageDiff):
     def diff(self, image1: Path, image2: Path, output_path: Path) -> None:
         subprocess.run([
-            "magick",
             "compare",
             "-metric",
             "AE",
